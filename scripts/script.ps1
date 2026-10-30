@@ -1,0 +1,522 @@
+# Alias
+New-Alias -name wh -value Write-Host
+New-Alias -name rh -value Read-Host
+
+# Variáveis de Ambiente
+$env:pasta_temp_windows = "C:\Windows\Temp"
+$env:pasta_prefetch = "C:\Windows\Prefetch"
+$env:fila_impressao = "$env:SystemRoot\System32\Spool\Printers"
+
+
+function LimpezaArquivosTemp {
+    wh "Este comando ira apagar os arquivos temporarios do usuario!"
+    $confirma = rh "Deseja continuar? (S/N)"
+    if ($confirma -ceq "S" -or $confirma -ceq "s") {
+        del "$env:TEMP\*" -Recurse -Force -ErrorAction SilentlyContinue 
+        del "$env:pasta_temp_windows\*" -Recurse -Force -ErrorAction SilentlyContinue 
+        del "$env:pasta_prefetch\*" -Recurse -Force -ErrorAction SilentlyContinue
+        wh ""
+        wh "Arquivos temporarios removidos" -ForegroundColor Green
+    }
+}
+
+
+function MenuBaixo {
+    wh "+==========================================+"
+    wh "| Projeto Desenvolvido por Miguel Oliveira |"
+    wh "+==========================================+"
+    
+}
+function Menu {
+    cls
+    wh "+==========================================+"
+    wh "|                    MENU                  |"
+    wh "+==========================================+"
+    wh "| [1] Informacoes do Sistema               |"
+    wh "| [2] Disco e Armazenamento                |"
+    wh "| [3] Rede                                 |"
+    wh "| [4] Gerenciador de Tarefas               |"
+    wh "| [5] Impressoras                          |"
+    wh "| [6] Energia                              |"
+    wh "| [7] Windows                              |"
+    wh "| [8] Instalar Apps                        |"
+    wh "|                                          |"
+    wh "| [0] - Sair                               |"
+    MenuBaixo
+}
+
+function Disco {
+    do {
+        cls
+        wh "+==========================================+"
+        wh "|          DISCOS E ARMAZENAMENTO          |"
+        wh "+==========================================+"
+        wh "| [1] Volumes do Sistema                   |"
+        wh "| [2] Mostrar saude dos discos             |"
+        wh "| [3] Esvaziar lixeira                     |"
+        wh "| [4] Remover arquivos temporarios         |"
+        wh "| [5] Executar chkdsk                      |"
+        wh "| [6] Executar otimizacao automatica       | <- Use com cuidado!"
+        wh "|                                          |"
+        wh "| [0] Retornar                             |"
+        MenuBaixo
+
+
+        [int]$opcao = rh "Digite uma opcao"
+        
+        wh ""
+
+        switch ($opcao) {
+            0 {
+                wh "Retornando ao Menu Principal..."
+                sleep -Seconds 1.5
+            }
+
+            1 { 
+                # Consulta os volumes montados e exibe informações do sistema de arquivos.
+                Get-Volume | Format-Table -AutoSize | Out-Host
+            }
+            
+            2 {
+                # Obtém dados SMART e estado operacional do armazenamento.
+                wh ""
+
+                Get-PhysicalDisk | Select-Object Number, FriendlyName, SerialNumber, MediaType, OperationalStatus, HealthStatus 
+            }
+
+            3 {
+                Clear-RecycleBin -ErrorAction SilentlyContinue
+                wh "Lixeira vazia!" -ForegroundColor Green
+            }
+
+            4 {
+                LimpezaArquivosTemp
+            }
+
+            5 {
+                # Verifica inconsistências do sistema de arquivos NTFS/FAT.
+                chkdsk /f
+            }
+
+            6 {
+                # Executa otimização automática adequada para HDD ou SSD.
+                defrag C: /o
+            }
+            
+            
+            Default {
+                wh "[ERRO] Digite uma opcao correta!" -ForegroundColor Red
+            }
+        }
+
+        wh ""
+        if ($opcao -ne 0) {
+            pause
+        }
+    
+    
+    } while ($opcao -ne 0)
+    
+}
+
+function Rede {
+    do {
+        cls
+        wh "+==========================================+"
+        wh "|                   REDE                   |"
+        wh "+==========================================+"
+        wh "| [1] Exibir configuracoes IP              |"
+        wh "| [2] Exibir informacoes completas da rede |"
+        wh "| [3] Remover entradas DNS armazenadas     |"
+        wh "| [4] Ping                                 |"
+        wh "| [5] Tracert                              |"
+        wh "| [6] Nslookup                             |"
+        wh "| [7] Verificar se porta esta acessivel    |"
+        wh "| [8] Estatisticas detalhadas da rede      |"
+        wh "| [9] Programas que estao usando a internet|"
+        wh "| [10] Renovar Endereco IP                 |"
+        wh "| [11] Listar IPs dispositivos conectados  |"
+        wh "| [12] Descobrir o nome do equipamento     |"
+        wh "|                                          |"
+        wh "| [0] Retornar                             |"
+        MenuBaixo
+
+
+        [int]$opcao = rh "Digite uma opcao"
+        
+        wh ""
+
+        switch ($opcao) {
+            0 {
+                wh "Retornando ao Menu Principal..."
+                sleep -Seconds 1.5
+            }
+            1 {
+                # Exibe configuração IP das interfaces.
+                ipconfig
+            }
+            2 {
+                # Mostra informações completas da rede
+                ipconfig /all
+            }
+            3 {
+                # Remove entradas DNS armazenadas
+                ipconfig /flushdns
+            }
+            4 {
+                # Envia pacotes ICMP para verificar conectividade.
+                [String]$endereco = rh "Digite o nome de dominio ou ip"
+                ping $endereco
+            }
+            5 {
+                # Mapeia todos os roteadores entre origem e destino
+                [String]$endereco = rh "Digite o nome de dominio ou ip"
+                tracert $endereco
+            }
+            6 {
+                # Consulta diretamente servidores DNS
+                [String]$endereco = rh "Digite o nome de dominio ou ip"
+                nslookup $endereco
+            }
+            7 {
+                # Realiza teste TCP para validação de conectividade.
+                [String]$endereco = rh "Digite o nome de dominio ou ip"
+                $porta = rh "Digite a porta que deseja verificar"
+                
+                Test-NetConnection $endereco -Port $porta
+            }
+            8 {
+                # é um utilitário de linha de comando usado para monitorar e exibir estatísticas detalhadas de rede. Ele serve para identificar conexões TCP/IP ativas (entrada e saída), visualizar portas abertas/escutando, verificar a tabela de roteamento e analisar o tráfego do sistema.
+                netstat -ano
+            } 
+            9 {
+                netstat -b
+            }
+
+            10 {
+                wh "Renovando Endereco IP..." -BackgroundColor Blue -ForegroundColor White
+
+                ipconfig /renew
+            }
+            11 {
+                wh "Listando dispositivos conectados..." -BackgroundColor Blue -ForegroundColor White
+
+                arp -a
+            }
+            12 {
+                wh "Listando dispositivos conectados..." -BackgroundColor Blue -ForegroundColor White
+
+                arp -a
+
+                wh ""
+                [String]$ip = rh "Digite o IP da maquina"
+
+                Resolve-DnsName -Name $ip
+
+                wh ""
+            }
+
+           
+                   
+            Default {
+                wh "[ERRO] Digite uma opcao correta!" -ForegroundColor Red
+            }
+        }
+
+        wh ""
+        if ($opcao -ne 0) {
+            pause
+        }
+    
+    
+    } while ($opcao -ne 0)
+    
+}
+
+function Impressoras {
+    do {
+        cls
+        wh "+==========================================+"
+        wh "|                IMPRESSORA                |"
+        wh "+==========================================+"
+        wh "| [1] Exibir Impressoras                   |"
+        wh "| [2] Reiniciar Spooler de impressao       |"
+        wh "| [3] Apagar Docs da Fila de Impressao     |"
+        wh "|                                          |"
+        wh "| [0] Retornar                             |"
+        MenuBaixo
+
+
+        [int]$opcao = rh "Digite uma opcao"
+        
+        wh ""
+
+        switch ($opcao) {
+            0 {
+                wh "Retornando ao Menu Principal..."
+                sleep -Seconds 1.5
+            }
+            1 { 
+                # Exibir Impressoras
+                Get-Printer | Format-Table -AutoSize 
+            }
+            2 {
+                # Reiniciar Serviço de Spooler de Impressão
+                Restart-service spooler
+                wh "Servico de Spooler de Impressao Reiniciado Com Sucesso!" -ForegroundColor Green
+            }
+            3 {
+                # Apagar documentos da fila de impressao
+                del "$env:fila_impressao\*" -Recurse -Force -ErrorAction SilentlyContinue
+                wh "Documentos Apagados" -ForegroundColor Green
+            }
+            
+            
+            Default {
+                wh "[ERRO] Digite uma opcao correta!" -ForegroundColor Red
+            }
+        }
+
+        wh ""
+        if ($opcao -ne 0) {
+            pause
+        }
+    
+    
+    } while ($opcao -ne 0)
+    
+}
+
+function Windows {
+    
+    do {
+        cls
+        wh "+==========================================+"
+        wh "|                  WINDOWS                 |"
+        wh "+==========================================+"
+        wh "| [1] Verificacao do Windows: SFC          |"
+        wh "| [2] Verificar Imagem do Windows: DISM    |"
+        wh "| [3] Ativar o Windows/Office              |"
+        wh "|                                          |"
+        wh "| [0] Retornar                             |"
+        MenuBaixo
+
+
+        [int]$opcao = rh "Digite uma opcao"
+        
+        wh ""
+
+        switch ($opcao) {
+            0 {
+                wh "Retornando ao Menu Principal..."
+                sleep -Seconds 1.5
+            }
+            1 { 
+                # Verificacao do Windows: SFC
+                sfc /scannow
+            }
+            2 {
+                # Verificar Imagem do Windows: DISM
+                DISM /Online /Cleanup-Image /RestoreHealth
+            }
+            3 {
+                # Comando para ativar o Windows
+                irm https://get.activated.win | iex
+            }
+            
+            Default {
+                wh "[ERRO] Digite uma opcao correta!" -ForegroundColor Red
+            }
+        }
+
+        wh ""
+        if ($opcao -ne 0) {
+            pause
+        }
+    
+    
+    } while ($opcao -ne 0)
+}
+
+function Energia {
+    do {
+        cls
+        wh "+==========================================+"
+        wh "|                 ENERGIA                  |"
+        wh "+==========================================+"
+        wh "| [1] Mostrar Planos de Energia            |"
+        wh "| [2] Liberar Desempenho Maximo            |"
+        wh "| [3] Escolher plano de Energia            |"
+        wh "| [4] Deletar um plano de Energia          |"
+        wh "| [5] Restaurar padrao do Windows          |"
+        wh "|                                          |"
+        wh "| [0] Retornar                             |"
+        MenuBaixo
+
+
+        [int]$opcao = rh "Digite uma opcao"
+        
+        wh ""
+
+        switch ($opcao) {
+            0 {
+                wh "Retornando ao Menu Principal..."
+                sleep -Seconds 1.5
+            }
+            1 {
+                # Mostra os Planos de Energia Disponiveis
+                powercfg /list
+            }
+            2 {
+                # Libera o plano de energia de desempenho máximo do computador
+                powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61
+                wh ""
+                wh "Plano de Energia de Desempenho Maximo Criado com Sucesso!" -BackgroundColor Green -ForegroundColor White
+            }
+            3 {
+                wh "Selecionando um Plano de Energia" -BackgroundColor White -ForegroundColor Blue
+                powercfg /list
+                wh ""
+                [String]$plano_energia = rh "Digite o GUID do plano de energia"
+
+                powercfg /setactive $plano_energia
+
+                wh ""
+                
+                if ($LASTEXITCODE -eq 0) {
+                    wh "Plano de Energia Selecionado!" -BackgroundColor Green -ForegroundColor White
+                } else {
+                    wh "[ERRO] Nao foi possivel selecionar o plano de energia!" -BackgroundColor Red -ForegroundColor White
+                }
+            }
+            4 {
+                wh "Deletando um Plano de Energia" -BackgroundColor White -ForegroundColor Blue
+                powercfg /list
+                wh ""
+                [String]$plano_energia = rh "Digite o GUID do plano de energia"
+
+                powercfg /delete $plano_energia
+
+                wh ""
+
+                if ($LASTEXITCODE -eq 0) {
+                    wh "Plano de Energia Excluido com Sucesso!" -BackgroundColor Green -ForegroundColor White
+                } else {
+                    wh "[ERRO] Nao foi possivel selecionar o plano de energia!" -BackgroundColor Red -ForegroundColor White
+                }
+            }
+            5 {
+                wh "Voltando ao Padrao do Windows" -BackgroundColor White -ForegroundColor Blue
+                powercfg /restoredefaultschemes
+            }
+            
+            Default {
+                wh "[ERRO] Digite uma opcao correta!" -ForegroundColor Red
+            }
+        }
+
+        wh ""
+        if ($opcao -ne 0) {
+            pause
+        }
+    
+    
+    } while ($opcao -ne 0)
+}
+
+function Instalar-Apps {
+    do {
+        cls
+        wh "+==========================================+"
+        wh "|               Instalar Apps              |"
+        wh "+==========================================+"
+        wh "| [1] Instalar Winget                      |"
+        wh "| [2] Instalar WhatsApp                    |"
+        wh "|                                          |"
+        wh "| [0] Retornar                             |"
+        MenuBaixo
+
+
+        [int]$opcao = rh "Digite uma opcao"
+        wh ""
+
+        switch ($opcao) {
+            1 {
+                Install-PackageProvider -Name NuGet -Force
+                Install-Module -Name Microsoft.WinGet.Client -Force -Repository PSGallery
+                Repair-WinGetPackageManager -AllUsers
+
+                if ($LASTEXITCODE -eq 0) {
+                    wh "Winget instalado com sucesso!" -BackgroundColor Green
+                } else {
+                    wh "[ERRO] Não foi possível instalar o Winget" -BackgroundColor Red
+                }
+                pause
+            }
+            2 {
+                winget install --id 9NKSQGP7F2NH
+
+                pause
+            }
+        }
+
+    } while ($opcao -ne 0)
+}
+
+
+
+
+# PARTE PRINCIPAL DO CÓDIGO
+do {
+    Menu
+
+    [int]$opcao = rh "Digite uma opcao"
+
+    wh ""
+
+    switch ($opcao) {
+        0 { 
+            wh "Finalizando..."
+            sleep -Seconds 2
+        }
+
+        1 {
+            Get-ComputerInfo | Select-Object WindowsProductName, WindowsVersion, CsDomain, CsModel, CsName, CsNumberOfLogicalProcessors, CsNumberOfProcessors, CsProcessors, CsTotalPhysicalMemory, CsPhysicallyInstalledMemory, CsUserName, OsName, OsArchitecture, LogonServer, BiosSeralNumber
+
+            pause
+        }
+        2 {
+            Disco
+        }
+        3 {
+            Rede
+        }
+        4 {
+            taskmgr
+        }
+        5 {
+            Impressoras
+        }
+        6 {
+            Energia
+        }
+        7 {
+            Windows
+        }
+        8 {
+            Instalar-Apps
+        }
+                
+        Default {
+            wh "[ERRO] Digite uma opcao correta!" -ForegroundColor Red
+        }
+    }
+    
+    if ($opcao -ne 0) {
+        wh ""
+        
+    }
+
+
+} while ($opcao -ne 0)
+    
