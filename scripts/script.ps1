@@ -449,69 +449,74 @@ function Instalar-Apps {
         [int]$opcao = rh "Digite uma opcao"
         wh ""
 
-        switch ($opcao) {
-            0 {
-                wh "Finalizando..."
-            }
-            1 {
-                Install-PackageProvider -Name NuGet -Force
-                Install-Module -Name Microsoft.WinGet.Client -Force -Repository PSGallery
-                Repair-WinGetPackageManager -AllUsers
-
-                if ($LASTEXITCODE -eq 0) {
-                    wh "Winget instalado com sucesso!" -BackgroundColor Green
-                } else {
-                    wh "[ERRO] Nao foi possivel instalar o Winget" -BackgroundColor Red
+        if (($opcao -gt 0) -and ($opcao -lt 9)) {
+            $programas = @{
+                2 = @{
+                    Nome = "WhatsApp"
+                    id = "9NKSQGP7F2NH"
                 }
-                pause
+                3 = @{
+                    Nome = "Google Chrome"
+                    id = "Google.chrome"
+                }
+                4 = @{
+                    Nome = "Mozilla Firefox"
+                    id = "Mozilla.Firefox.pt-BR"
+                }
+                5 = @{
+                    Nome = "7-Zip"
+                    id = "7zip.7zip"
+                }
+                6 = @{
+                    Nome = "Microsoft Teams"
+                    id = "Microsoft.Teams"
+                }
+                7 = @{
+                    Nome = "Glary Utilities"
+                    id = "Glarysoft.GlaryUtilities"
+                }
+                8 = @{
+                    Nome = "K-Lite Codec"
+                    id = "CodecGuide.K-LiteCodecPack.Standard"
+                }
             }
-            2 {
-                $id = "9NKSQGP7F2NH"
-                $nome_soft = "WhatsApp"
-            }
-            3 {
-                $id = "Google.chrome"
-                $nome_soft = "Google Chrome"
-            }
-            4 {
-                $id = "Mozilla.Firefox.pt-BR"
-                $nome_soft = "Mozilla Firefox"
-            }
-            5 {
-                $id = "7zip.7zip"
-                $nome_soft = "7-Zip"
-            }
-            6 {
-                $id = "RARLab.WinRAR"
-                $nome_soft = "WinRAR"
-            }
-            7 {
-                $id = "Microsoft.Teams"
-                $nome_soft = "Microsoft Teams"
-            }
-            8 {
-                $id = "Glarysoft.GlaryUtilities"
-                $nome_soft = "Glary Utilities"
-            }
-            9 {
-                $id = "CodecGuide.K-LiteCodecPack.Standard"
-                $nome_soft = "K-Lite Codec"
+            
+
+            switch ($opcao) {
+                0 {
+                    wh "Finalizando..."
+                }
+                1 {
+                    Install-PackageProvider -Name NuGet -Force
+                    Install-Module -Name Microsoft.WinGet.Client -Force -Repository PSGallery
+                    Repair-WinGetPackageManager -AllUsers
+
+                    if ($LASTEXITCODE -eq 0) {
+                        wh "Winget instalado com sucesso!" -BackgroundColor Green
+                    } else {
+                        wh "[ERRO] Nao foi possivel instalar o Winget" -BackgroundColor Red
+                    }
+                    pause
+                }
             }
 
-            default {
-                wh "[ERRO] Digite um valor valido!" -BackgroundColor Red
-            }
-        }
+            
 
-    
-    if (($opcao -ne 1) -and ($opcao -ne 0)) {
-        winget install --id $id --accept-source-agreements
-        if ($LASTEXITCODE -eq 0) {
-            wh "O $nome_soft foi instalado com sucesso!" -BackgroundColor Green
+            if (($opcao -ne 1) -and ($opcao -ne 0)) {
+                $programa = $programas[$opcao]
+                $nome_soft = $programa.Nome
+                $id_soft = $programa.id
+                
+                winget install --id $id_soft --exact --accept-source-agreements
+                if ($LASTEXITCODE -eq 0) {
+                    wh "O $nome_soft foi instalado com sucesso!" -BackgroundColor Green
+                } else {
+                    wh "[ERRO] Nao foi possivel instalar o $nome_soft!" -BackgroundColor Red
+                }
+            }
         } else {
-            wh "[ERRO] Nao foi possivel instalar o $nome_soft!" -BackgroundColor Red
+            wh "Opcao invalida!" -BackgroundColor Red
         }
-    }
 
     pause
 
