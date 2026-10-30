@@ -39,7 +39,7 @@ function Menu {
     wh "| [5] Impressoras                          |"
     wh "| [6] Energia                              |"
     wh "| [7] Windows                              |"
-    wh "| [8] Instalar Apps                        |"
+    wh "| [8] Instalar Programas                   |"
     wh "|                                          |"
     wh "| [0] - Sair                               |"
     MenuBaixo
@@ -369,7 +369,9 @@ function Energia {
             }
             2 {
                 # Libera o plano de energia de desempenho máximo do computador
-                powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61
+                $plano_energia = powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61
+                wh $plano_energia
+                powercfg /setactive $plano_energia
                 wh ""
                 wh "Plano de Energia de Desempenho Maximo Criado com Sucesso!" -BackgroundColor Green -ForegroundColor White
             }
@@ -428,10 +430,17 @@ function Instalar-Apps {
     do {
         cls
         wh "+==========================================+"
-        wh "|               Instalar Apps              |"
+        wh "|           Instalar Programas             |"
         wh "+==========================================+"
         wh "| [1] Instalar Winget                      |"
         wh "| [2] Instalar WhatsApp                    |"
+        wh "| [3] Instalar Google Chrome               |"
+        wh "| [4] Instalar Firefox                     |"
+        wh "| [5] Instalar 7-Zip                       |"
+        wh "| [6] Instalar Winrar                      |"
+        wh "| [7] Instalar Teams                       |"
+        wh "| [8] Instalar Glary Utilites              |"
+        wh "| [9] Instalar K-Lite Codecs               |"
         wh "|                                          |"
         wh "| [0] Retornar                             |"
         MenuBaixo
@@ -441,6 +450,9 @@ function Instalar-Apps {
         wh ""
 
         switch ($opcao) {
+            0 {
+                wh "Finalizando..."
+            }
             1 {
                 Install-PackageProvider -Name NuGet -Force
                 Install-Module -Name Microsoft.WinGet.Client -Force -Repository PSGallery
@@ -449,16 +461,59 @@ function Instalar-Apps {
                 if ($LASTEXITCODE -eq 0) {
                     wh "Winget instalado com sucesso!" -BackgroundColor Green
                 } else {
-                    wh "[ERRO] Não foi possível instalar o Winget" -BackgroundColor Red
+                    wh "[ERRO] Nao foi possivel instalar o Winget" -BackgroundColor Red
                 }
                 pause
             }
             2 {
-                winget install --id 9NKSQGP7F2NH
+                $id = "9NKSQGP7F2NH"
+                $nome_soft = "WhatsApp"
+            }
+            3 {
+                $id = "Google.chrome"
+                $nome_soft = "Google Chrome"
+            }
+            4 {
+                $id = "Mozilla.Firefox.pt-BR"
+                $nome_soft = "Mozilla Firefox"
+            }
+            5 {
+                $id = "7zip.7zip"
+                $nome_soft = "7-Zip"
+            }
+            6 {
+                $id = "RARLab.WinRAR"
+                $nome_soft = "WinRAR"
+            }
+            7 {
+                $id = "Microsoft.Teams"
+                $nome_soft = "Microsoft Teams"
+            }
+            8 {
+                $id = "Glarysoft.GlaryUtilities"
+                $nome_soft = "Glary Utilities"
+            }
+            9 {
+                $id = "CodecGuide.K-LiteCodecPack.Standard"
+                $nome_soft = "K-Lite Codec"
+            }
 
-                pause
+            default {
+                wh "[ERRO] Digite um valor valido!" -BackgroundColor Red
             }
         }
+
+    
+    if (($opcao -ne 1) -and ($opcao -ne 0)) {
+        winget install --id $id --accept-source-agreements
+        if ($LASTEXITCODE -eq 0) {
+            wh "O $nome_soft foi instalado com sucesso!" -BackgroundColor Green
+        } else {
+            wh "[ERRO] Nao foi possivel instalar o $nome_soft!" -BackgroundColor Red
+        }
+    }
+
+    pause
 
     } while ($opcao -ne 0)
 }
