@@ -496,7 +496,6 @@ function Instalar-Apps {
                     } else {
                         wh "[ERRO] Nao foi possivel instalar o Winget" -BackgroundColor Red
                     }
-                    pause
                 }
             }
 
@@ -507,7 +506,7 @@ function Instalar-Apps {
                 $nome_soft = $programa.Nome
                 $id_soft = $programa.id
                 
-                winget install --id $id_soft --exact --accept-source-agreements
+                winget install --id $id_soft --accept-source-agreements
                 if ($LASTEXITCODE -eq 0) {
                     wh "O $nome_soft foi instalado com sucesso!" -BackgroundColor Green
                 } else {
