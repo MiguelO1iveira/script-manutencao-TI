@@ -427,33 +427,42 @@ function Energia {
 }
 
 function Instalar-Apps {
+    # Instalar programas via winget
     do {
         cls
         wh "+==========================================+"
         wh "|           Instalar Programas             |"
         wh "+==========================================+"
         wh "| [1] Instalar Winget                      |"
-        wh "| [2] Instalar WhatsApp                    |"
+        wh "| [2] Java                                 |"
         wh "| [3] Instalar Google Chrome               |"
         wh "| [4] Instalar Firefox                     |"
         wh "| [5] Instalar 7-Zip                       |"
         wh "| [6] Instalar Winrar                      |"
-        wh "| [7] Instalar Teams                       |"
-        wh "| [8] Instalar Glary Utilites              |"
-        wh "| [9] Instalar K-Lite Codecs               |"
+        wh "| [7] Libre Office                         |"
+        wh "| [8] Intel® Driver & Support              |"
+        wh "| [9] Dell Command Update                  |"
+        wh "| [10] HP Image Assistant                  |"
         wh "|                                          |"
         wh "| [0] Retornar                             |"
         MenuBaixo
 
-
+        # Vai armazenar o valor digitado na variável
         [int]$opcao = rh "Digite uma opcao"
         wh ""
 
-        if (($opcao -gt 0) -and ($opcao -lt 9)) {
+        # Verifica se a opção digitada é válida
+        if (($opcao -ge 0) -and ($opcao -le 10)) {
+
+            # Ele vai buscar o winget no computador se estiver instalado
+            $wingetInstalado = Get-Command winget -ErrorAction SilentlyContinue
+
+            # Vetor que vai armazenar os programas
+            # Cada posição tem um vetor com dois elementos Nome e Id
             $programas = @{
                 2 = @{
-                    Nome = "WhatsApp"
-                    id = "9NKSQGP7F2NH"
+                    Nome = "Java"
+                    id = "Oracle.JavaRuntimeEnvironment"
                 }
                 3 = @{
                     Nome = "Google Chrome"
@@ -468,50 +477,76 @@ function Instalar-Apps {
                     id = "7zip.7zip"
                 }
                 6 = @{
-                    Nome = "Microsoft Teams"
-                    id = "Microsoft.Teams"
+                    Nome = "Winrar"
+                    id = "RARLab.WinRAR"
                 }
                 7 = @{
-                    Nome = "Glary Utilities"
-                    id = "Glarysoft.GlaryUtilities"
+                    Nome = "Libre Office"
+                    id = "TheDocumentFoundation.LibreOffice"
                 }
                 8 = @{
-                    Nome = "K-Lite Codec"
-                    id = "CodecGuide.K-LiteCodecPack.Standard"
+                    Nome = "Intel® Driver & Support"
+                    id = "Intel.IntelDriverAndSupportAssistant"
+                }
+                9 = @{
+                    Nome = "Dell Command Update"
+                    id = "Dell.CommandUpdate"
+                }
+                10 = @{
+                    Nome = "HP Image Assistant"
+                    id = "HP.ImageAssistant"
                 }
             }
             
-
+            # Se o valor digitado for 0, ele vai finalizar o programa
             switch ($opcao) {
                 0 {
                     wh "Finalizando..."
                 }
+                # Se o valor digitado for 1, ele vai ver se o winget está instalado no computador
+                # Caso não esteja instalado, ele vai prosseguir com a instalação
                 1 {
-                    Install-PackageProvider -Name NuGet -Force
-                    Install-Module -Name Microsoft.WinGet.Client -Force -Repository PSGallery
-                    Repair-WinGetPackageManager -AllUsers
-
-                    if ($LASTEXITCODE -eq 0) {
-                        wh "Winget instalado com sucesso!" -BackgroundColor Green
+                    if ($wingetInstalado) {
+                        wh "Foi encontrado o winget existente no computador!" -ForegroundColor Green
                     } else {
-                        wh "[ERRO] Nao foi possivel instalar o Winget" -BackgroundColor Red
+                        wh "Iniciando a instalacao do winget..." -ForegroundColor Green
+                        
+                        Install-PackageProvider -Name NuGet -Force
+                        Install-Module -Name Microsoft.WinGet.Client -Force -Repository PSGallery
+                        Repair-WinGetPackageManager -AllUsers
+
+                        if ($LASTEXITCODE -eq 0) {
+                            wh "Winget instalado com sucesso!" -BackgroundColor Green
+                        } else {
+                            wh "[ERRO] Nao foi possivel instalar o Winget" -BackgroundColor Red
+                        }
                     }
+                    
                 }
             }
 
             
 
             if (($opcao -ne 1) -and ($opcao -ne 0)) {
-                $programa = $programas[$opcao]
-                $nome_soft = $programa.Nome
-                $id_soft = $programa.id
-                
-                winget install --id $id_soft --accept-source-agreements
-                if ($LASTEXITCODE -eq 0) {
-                    wh "O $nome_soft foi instalado com sucesso!" -BackgroundColor Green
+
+                if (-not $wingetInstalado) {
+                    # Verificar se tem o winget para prosseguir
+                    wh "Nao foi possível encontrar winget instalado no computador. Instale antes de continuar..." -ForegroundColor Red
                 } else {
-                    wh "[ERRO] Nao foi possivel instalar o $nome_soft!" -BackgroundColor Red
+                    # Ele vai pegar o valor digitado e na posição que a pessoa digitou vai instalar o software
+                    $programa = $programas[$opcao]
+                    $nome_soft = $programa.Nome
+                    $id_soft = $programa.id 
+
+                    winget install --id $id_soft --accept-source-agreements
+                    if ($LASTEXITCODE -eq 0) {
+                        wh "O $nome_soft foi instalado com sucesso!" -BackgroundColor Green
+                    } else {
+                        wh "[ERRO] Nao foi possivel instalar o $nome_soft!" -BackgroundColor Red
+                    }
                 }
+
+                
             }
         } else {
             wh "Opcao invalida!" -BackgroundColor Red
