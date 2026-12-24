@@ -296,7 +296,6 @@ function Windows {
         wh "+==========================================+"
         wh "| [1] Verificacao do Windows: SFC          |"
         wh "| [2] Verificar Imagem do Windows: DISM    |"
-        wh "| [3] Ativar o Windows/Office              |"
         wh "|                                          |"
         wh "| [0] Retornar                             |"
         MenuBaixo
@@ -319,11 +318,6 @@ function Windows {
                 # Verificar Imagem do Windows: DISM
                 DISM /Online /Cleanup-Image /RestoreHealth
             }
-            3 {
-                # Comando para ativar o Windows
-                irm https://get.activated.win | iex
-            }
-            
             Default {
                 wh "[ERRO] Digite uma opcao correta!" -ForegroundColor Red
             }
@@ -440,7 +434,7 @@ function Instalar-Apps {
         wh "| [5] Instalar 7-Zip                       |"
         wh "| [6] Instalar Winrar                      |"
         wh "| [7] Libre Office                         |"
-        wh "| [8] Intel® Driver & Support              |"
+        wh "| [8] Intel Driver & Support               |"
         wh "| [9] Dell Command Update                  |"
         wh "| [10] HP Image Assistant                  |"
         wh "|                                          |"
@@ -552,6 +546,7 @@ function Instalar-Apps {
             wh "Opcao invalida!" -BackgroundColor Red
         }
 
+    wh ""
     pause
 
     } while ($opcao -ne 0)
