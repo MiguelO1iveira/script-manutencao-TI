@@ -437,6 +437,7 @@ function Instalar-Apps {
         wh "| [8] Intel Driver & Support               |"
         wh "| [9] Dell Command Update                  |"
         wh "| [10] HP Image Assistant                  |"
+        wh "| [99] Verificar atualizacoes do PC        |"
         wh "|                                          |"
         wh "| [0] Retornar                             |"
         MenuBaixo
@@ -446,7 +447,7 @@ function Instalar-Apps {
         wh ""
 
         # Verifica se a opção digitada é válida
-        if (($opcao -ge 0) -and ($opcao -le 10)) {
+        if (($opcao -ge 0) -and ($opcao -le 10) -or ($opcao -eq 99)) {
 
             # Ele vai buscar o winget no computador se estiver instalado
             $wingetInstalado = Get-Command winget -ErrorAction SilentlyContinue
@@ -490,6 +491,22 @@ function Instalar-Apps {
                     Nome = "HP Image Assistant"
                     id = "HP.ImageAssistant"
                 }
+                100 = @{
+                    Nome = "TeamViewer"
+                    id = "TeamViewer.TeamViewer"
+                }
+                101 = @{
+                    Nome = "TeamViewer QuickSupport"
+                    id = "TeamViewer.TeamViewer.QuickSupport"
+                }
+                102 = @{
+                    Nome = "TeamViewer Remote"
+                    id = "XPDM17HK323C4X"
+                }
+                103 = @{
+                    Nome = "TeamViewer Host"
+                    id = "TeamViewer.TeamViewer.Host"
+                }
             }
             
             # Se o valor digitado for 0, ele vai finalizar o programa
@@ -517,11 +534,49 @@ function Instalar-Apps {
                     }
                     
                 }
+                99 {
+                    wh "Verificando atualizacoes dos softwares no computador..." -ForegroundColor Yellow
+                    wh ""
+                    winget upgrade
+
+                    wh ""
+                    [String]$resp = rh "Deseja prosseguir com a atualizacao? (s/n)".ToLower() 
+                    wh ""
+
+                    if ($resp -eq "s") {
+                        wh "Fixando o Team viewer para nao atualziar..." -BackgroundColor Yellow -ForegroundColor Blue
+
+                        $posicoes = 100, 101, 102, 103
+
+                        foreach ($posicao in $posicoes) {
+
+                            $programa = $programas[$posicao]
+
+                            
+                            if ($programa.id) {
+                               Write-Host "Fixando: $($programa.id)" -ForegroundColor Cyan
+
+                                winget pin add --id "$($programa.id)" --exact
+                            }
+                        }
+                        
+                        wh ""
+                        wh "Iniciando as atualizacoes..." -ForegroundColor Yellow
+                        winget upgrade --all
+
+                    } elseif ($resp -eq "n") {
+                        wh ""
+                        wh "Voltando ao menu anterior..." -ForegroundColor Red
+                    } else {
+                        wh "[ERRO] Digite uma opcao valida!" -BackgroundColor Red -ForegroundColor White
+                    }
+
+                }
             }
 
             
 
-            if (($opcao -ne 1) -and ($opcao -ne 0)) {
+            if (($opcao -ne 1) -and ($opcao -ne 0) -and ($opcao -ne 99)) {
 
                 if (-not $wingetInstalado) {
                     # Verificar se tem o winget para prosseguir
