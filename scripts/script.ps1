@@ -437,6 +437,7 @@ function Instalar-Apps {
         wh "| [8] Intel Driver & Support               |"
         wh "| [9] Dell Command Update                  |"
         wh "| [10] HP Image Assistant                  |"
+        wh "| [98] Instalar programas básicos          |"
         wh "| [99] Verificar atualizacoes do PC        |"
         wh "|                                          |"
         wh "| [0] Retornar                             |"
@@ -447,7 +448,7 @@ function Instalar-Apps {
         wh ""
 
         # Verifica se a opção digitada é válida
-        if (($opcao -ge 0) -and ($opcao -le 10) -or ($opcao -eq 99)) {
+        if (($opcao -ge 0) -and ($opcao -le 10) -or ($opcao -eq 99) -or ($opcao -eq 98)) {
 
             # Ele vai buscar o winget no computador se estiver instalado
             $wingetInstalado = Get-Command winget -ErrorAction SilentlyContinue
@@ -534,6 +535,39 @@ function Instalar-Apps {
                     }
                     
                 }
+                98 {
+                    # Instalações de programas Básicos
+
+                    if (-not $wingetInstalado) {
+                        wh "Nao foi possível encontrar winget instalado no computador. Instale antes de continuar..." -ForegroundColor Red
+                    } else {
+                        # Loop para instalar todos os programas selecionados
+                        
+        
+
+                        # 1, 5, 8, 9, 10, 100, 101, 102, 103 -> Posições que eu não quero
+                        $posicoes = 2, 3, 4, 6, 7
+
+                        foreach ($posicao in $posicoes) {
+
+                            if (-not $wingetInstalado) {
+                                # Verificar se tem o winget para prosseguir
+                                wh "Nao foi possível encontrar winget instalado no computador. Instale antes de continuar..." -ForegroundColor Red
+                            } else {
+                                $programa = $programas[$posicao]
+                                $nome_soft = $programa.Nome
+                                $id_soft = $programa.id 
+
+                                winget install --id $id_soft --accept-source-agreements
+                                if ($LASTEXITCODE -eq 0) {
+                                    wh "O $nome_soft foi instalado com sucesso!" -BackgroundColor Green
+                                } else {
+                                    wh "[ERRO] Nao foi possivel instalar o $nome_soft!" -BackgroundColor Red
+                                }
+                            }
+                        }
+                    }
+                }
                 99 {
                     wh "Verificando atualizacoes dos softwares no computador..." -ForegroundColor Yellow
                     wh ""
@@ -576,7 +610,7 @@ function Instalar-Apps {
 
             
 
-            if (($opcao -ne 1) -and ($opcao -ne 0) -and ($opcao -ne 99)) {
+            if (($opcao -ne 1) -and ($opcao -ne 0) -and ($opcao -ne 99) -and ($opcao -ne 98)) {
 
                 if (-not $wingetInstalado) {
                     # Verificar se tem o winget para prosseguir
