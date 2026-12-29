@@ -437,7 +437,7 @@ function Instalar-Apps {
         wh "| [8] Intel Driver & Support               |"
         wh "| [9] Dell Command Update                  |"
         wh "| [10] HP Image Assistant                  |"
-        wh "| [98] Instalar programas básicos          |"
+        wh "| [98] Instalar programas basicos          |"
         wh "| [99] Verificar atualizacoes do PC        |"
         wh "|                                          |"
         wh "| [0] Retornar                             |"
@@ -546,7 +546,7 @@ function Instalar-Apps {
         
 
                         # 1, 5, 8, 9, 10, 100, 101, 102, 103 -> Posições que eu não quero
-                        $posicoes = 2, 3, 4, 6, 7
+                        $posicoes = 2, 3, 6, 7
 
                         foreach ($posicao in $posicoes) {
 
@@ -558,12 +558,14 @@ function Instalar-Apps {
                                 $nome_soft = $programa.Nome
                                 $id_soft = $programa.id 
 
+                                wh ""
                                 winget install --id $id_soft --accept-source-agreements
                                 if ($LASTEXITCODE -eq 0) {
                                     wh "O $nome_soft foi instalado com sucesso!" -BackgroundColor Green
                                 } else {
                                     wh "[ERRO] Nao foi possivel instalar o $nome_soft!" -BackgroundColor Red
                                 }
+                                wh ""
                             }
                         }
                     }
