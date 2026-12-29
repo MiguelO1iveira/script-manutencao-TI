@@ -434,9 +434,10 @@ function Instalar-Apps {
         wh "| [5] Instalar 7-Zip                       |"
         wh "| [6] Instalar Winrar                      |"
         wh "| [7] Libre Office                         |"
-        wh "| [8] Intel Driver & Support               |"
-        wh "| [9] Dell Command Update                  |"
-        wh "| [10] HP Image Assistant                  |"
+        wh "| [8] VLC Media Player                     |"
+        wh "| [9] Intel Driver & Support               |"
+        wh "| [10] Dell Command Update                 |"
+        wh "| [11] HP Image Assistant                  |"
         wh "| [98] Instalar programas basicos          |"
         wh "| [99] Verificar atualizacoes do PC        |"
         wh "|                                          |"
@@ -448,7 +449,7 @@ function Instalar-Apps {
         wh ""
 
         # Verifica se a opção digitada é válida
-        if (($opcao -ge 0) -and ($opcao -le 10) -or ($opcao -eq 99) -or ($opcao -eq 98)) {
+        if (($opcao -ge 0) -and ($opcao -le 11) -or ($opcao -eq 99) -or ($opcao -eq 98)) {
 
             # Ele vai buscar o winget no computador se estiver instalado
             $wingetInstalado = Get-Command winget -ErrorAction SilentlyContinue
@@ -481,14 +482,18 @@ function Instalar-Apps {
                     id = "TheDocumentFoundation.LibreOffice"
                 }
                 8 = @{
+                    Nome = "VLC media player"
+                    id = "VLC media player"
+                }
+                9 = @{
                     Nome = "Intel® Driver & Support"
                     id = "Intel.IntelDriverAndSupportAssistant"
                 }
-                9 = @{
+                10 = @{
                     Nome = "Dell Command Update"
                     id = "Dell.CommandUpdate"
                 }
-                10 = @{
+                11 = @{
                     Nome = "HP Image Assistant"
                     id = "HP.ImageAssistant"
                 }
@@ -546,7 +551,7 @@ function Instalar-Apps {
         
 
                         # 1, 5, 8, 9, 10, 100, 101, 102, 103 -> Posições que eu não quero
-                        $posicoes = 2, 3, 6, 7
+                        $posicoes = 2, 3, 6, 7, 8
 
                         foreach ($posicao in $posicoes) {
 
