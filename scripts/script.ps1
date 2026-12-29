@@ -483,7 +483,7 @@ function Instalar-Apps {
                 }
                 8 = @{
                     Nome = "VLC media player"
-                    id = "VLC media player"
+                    id = "VideoLAN.VLC"
                 }
                 9 = @{
                     Nome = "Intel® Driver & Support"
